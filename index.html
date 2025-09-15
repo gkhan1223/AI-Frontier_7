@@ -1,0 +1,353 @@
+import React, { useState } from 'react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from 'recharts';
+import { TrendingUp, Users, Target, Clock, Award, AlertCircle } from 'lucide-react';
+
+const Dashboard = () => {
+  const [selectedTab, setSelectedTab] = useState('skills');
+
+  // 데이터 정의
+  const skillsData = [
+    { skill: 'AI 활용 문제 이해', score: 2.07, category: 'high' },
+    { skill: '프롬프트 엔지니어링', score: 2.07, category: 'high' },
+    { skill: '과제 범위 정의', score: 1.93, category: 'high' },
+    { skill: '커스텀 GPT/챗봇', score: 1.45, category: 'low' },
+    { skill: '노코드/로우코드', score: 1.38, category: 'low' },
+    { skill: 'AI 솔루션 구축', score: 1.38, category: 'low' }
+  ];
+
+  const problemTypesData = [
+    { type: '업무 자동화', count: 12, color: '#3B82F6' },
+    { type: '챗봇/LLM/RAG', count: 9, color: '#10B981' },
+    { type: '데이터 분석', count: 7, color: '#F59E0B' },
+    { type: '기획/마케팅/문서작성', count: 1, color: '#EF4444' }
+  ];
+
+  const expectationsData = [
+    { expectation: '업무 자동화', value: 85 },
+    { expectation: '시간 단축', value: 75 },
+    { expectation: '정확성 향상', value: 65 },
+    { expectation: '비용 절감', value: 55 },
+    { expectation: '품질 향상', value: 45 }
+  ];
+
+  const limitationsData = [
+    { category: '수동 작업', items: ['매월 수동 제작', '직접 구현', '수동 요구사항 정리'] },
+    { category: '기술적 제약', items: ['사내망 AI 제한', 'IDE 연동 어려움', '복잡한 코드 분석'] },
+    { category: '협업 문제', items: ['수기 설명', '직접 소통 필요', '문서화 부족'] }
+  ];
+
+  const TabButton = ({ id, label, icon, isActive, onClick }) => (
+    <button
+      onClick={() => onClick(id)}
+      className={`flex items-center space-x-2 px-6 py-3 rounded-lg font-medium transition-all duration-200 ${
+        isActive 
+          ? 'bg-blue-600 text-white shadow-lg transform scale-105' 
+          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+      }`}
+    >
+      {icon}
+      <span>{label}</span>
+    </button>
+  );
+
+  const StatCard = ({ title, value, icon, color, subtitle }) => (
+    <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 hover:shadow-xl transition-shadow duration-300">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-sm font-medium text-gray-600">{title}</p>
+          <p className={`text-2xl font-bold ${color}`}>{value}</p>
+          {subtitle && <p className="text-xs text-gray-500 mt-1">{subtitle}</p>}
+        </div>
+        <div className={`p-3 rounded-full ${color.replace('text', 'bg').replace('-600', '-100')}`}>
+          {icon}
+        </div>
+      </div>
+    </div>
+  );
+
+  const CustomBar = (props) => {
+    const { fill, ...rest } = props;
+    const entry = skillsData.find(item => item.skill === props.payload?.skill);
+    const color = entry?.category === 'high' ? '#10B981' : '#EF4444';
+    return <Bar {...rest} fill={color} />;
+  };
+
+  const renderSkillsAnalysis = () => (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <StatCard 
+          title="최고 숙련도" 
+          value="2.07" 
+          icon={<Award className="w-6 h-6" />} 
+          color="text-green-600"
+          subtitle="프롬프트 엔지니어링"
+        />
+        <StatCard 
+          title="최저 숙련도" 
+          value="1.38" 
+          icon={<AlertCircle className="w-6 h-6" />} 
+          color="text-red-600"
+          subtitle="AI 솔루션 구축"
+        />
+        <StatCard 
+          title="평균 숙련도" 
+          value="1.71" 
+          icon={<TrendingUp className="w-6 h-6" />} 
+          color="text-blue-600"
+          subtitle="전체 스킬 평균"
+        />
+        <StatCard 
+          title="스킬 격차" 
+          value="0.69" 
+          icon={<Target className="w-6 h-6" />} 
+          color="text-orange-600"
+          subtitle="최고-최저 차이"
+        />
+      </div>
+      
+      <div className="bg-white p-6 rounded-xl shadow-lg">
+        <h3 className="text-lg font-semibold mb-4 text-gray-800">AI 스킬별 평균 숙련도</h3>
+        <ResponsiveContainer width="100%" height={300}>
+          <BarChart data={skillsData}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="skill" angle={-45} textAnchor="end" height={100} />
+            <YAxis domain={[0, 3]} />
+            <Tooltip />
+            <Bar dataKey="score" radius={[4, 4, 0, 0]}>
+              {skillsData.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={entry.category === 'high' ? '#10B981' : '#EF4444'} />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+        <div className="flex justify-center space-x-6 mt-4">
+          <div className="flex items-center">
+            <div className="w-4 h-4 bg-green-500 rounded mr-2"></div>
+            <span className="text-sm text-gray-600">높은 숙련도 (1.9+)</span>
+          </div>
+          <div className="flex items-center">
+            <div className="w-4 h-4 bg-red-500 rounded mr-2"></div>
+            <span className="text-sm text-gray-600">낮은 숙련도 (1.5-)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderProblemsAnalysis = () => (
+    <div className="space-y-6">
+      <div className="bg-white p-6 rounded-xl shadow-lg">
+        <h3 className="text-lg font-semibold mb-4 text-gray-800">해결하고자 하는 문제 유형</h3>
+        <ResponsiveContainer width="100%" height={400}>
+          <PieChart>
+            <Pie
+              data={problemTypesData}
+              cx="50%"
+              cy="50%"
+              outerRadius={120}
+              fill="#8884d8"
+              dataKey="count"
+              label={({ type, count }) => `${type}: ${count}건`}
+            >
+              {problemTypesData.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={entry.color} />
+              ))}
+            </Pie>
+            <Tooltip />
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
+
+      <div className="bg-white p-6 rounded-xl shadow-lg">
+        <h3 className="text-lg font-semibold mb-4 text-gray-800">주요 문제 사례</h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
+            <h4 className="font-medium text-blue-800 mb-2">업무 자동화 (12건)</h4>
+            <ul className="text-sm text-blue-700 space-y-1">
+              <li>• 매월 단골 캠페인 소재 자동 작성</li>
+              <li>• QA 프로세스 자동화</li>
+              <li>• 비즈니스 로직 다이어그램 변환</li>
+            </ul>
+          </div>
+          <div className="p-4 bg-green-50 rounded-lg border-l-4 border-green-500">
+            <h4 className="font-medium text-green-800 mb-2">챗봇/LLM/RAG (9건)</h4>
+            <ul className="text-sm text-green-700 space-y-1">
+              <li>• 사내 폐쇄망 플랫폼 구축</li>
+              <li>• 고객 챗봇 구축</li>
+              <li>• On-device 모델 개발</li>
+            </ul>
+          </div>
+          <div className="p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-500">
+            <h4 className="font-medium text-yellow-800 mb-2">데이터 분석 (7건)</h4>
+            <ul className="text-sm text-yellow-700 space-y-1">
+              <li>• 시각화 및 대시보드 자동화</li>
+              <li>• 고객 챗봇 발화 분석</li>
+              <li>• 프로모션 효과 측정</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderExpectationsAnalysis = () => (
+    <div className="space-y-6">
+      <div className="bg-white p-6 rounded-xl shadow-lg">
+        <h3 className="text-lg font-semibold mb-4 text-gray-800">AI 도입 기대 효과</h3>
+        <ResponsiveContainer width="100%" height={350}>
+          <BarChart data={expectationsData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="expectation" angle={-45} textAnchor="end" height={100} />
+            <YAxis domain={[0, 100]} />
+            <Tooltip formatter={(value) => [`${value}%`, '기대도']} />
+            <Bar dataKey="value" fill="#10B981" radius={[4, 4, 0, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
+      <div className="bg-white p-6 rounded-xl shadow-lg">
+        <h3 className="text-lg font-semibold mb-4 text-gray-800">현재 한계점 및 문제상황</h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {limitationsData.map((limitation, index) => (
+            <div key={index} className="p-4 bg-red-50 rounded-lg border border-red-200">
+              <h4 className="font-medium text-red-800 mb-3">{limitation.category}</h4>
+              <ul className="space-y-2">
+                {limitation.items.map((item, itemIndex) => (
+                  <li key={itemIndex} className="text-sm text-red-700 flex items-start">
+                    <span className="text-red-500 mr-2">•</span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderInsights = () => (
+    <div className="space-y-6">
+      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-xl border border-blue-200">
+        <h3 className="text-xl font-bold text-blue-800 mb-4 flex items-center">
+          <TrendingUp className="w-6 h-6 mr-2" />
+          핵심 인사이트
+        </h3>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <div className="bg-white p-4 rounded-lg shadow-sm">
+              <h4 className="font-semibold text-green-700 mb-2">강점 영역</h4>
+              <ul className="text-sm text-gray-700 space-y-1">
+                <li>• AI 개념 이해 및 프롬프팅 역량 우수</li>
+                <li>• 문제 정의 및 요구사항 파악 능력</li>
+                <li>• AI 활용 아이디어 도출 역량</li>
+              </ul>
+            </div>
+            
+            <div className="bg-white p-4 rounded-lg shadow-sm">
+              <h4 className="font-semibold text-red-700 mb-2">개선 필요 영역</h4>
+              <ul className="text-sm text-gray-700 space-y-1">
+                <li>• 실제 AI 솔루션 구축 및 배포</li>
+                <li>• 노코드/로우코드 자동화 구현</li>
+                <li>• 커스텀 AI 서비스 개발</li>
+              </ul>
+            </div>
+          </div>
+          
+          <div className="space-y-4">
+            <div className="bg-white p-4 rounded-lg shadow-sm">
+              <h4 className="font-semibold text-blue-700 mb-2">주요 수요</h4>
+              <ul className="text-sm text-gray-700 space-y-1">
+                <li>• 반복 업무 자동화 (41% 비중)</li>
+                <li>• 지능형 챗봇 시스템 구축</li>
+                <li>• 데이터 분석 및 시각화</li>
+              </ul>
+            </div>
+            
+            <div className="bg-white p-4 rounded-lg shadow-sm">
+              <h4 className="font-semibold text-purple-700 mb-2">교육 요구사항</h4>
+              <ul className="text-sm text-gray-700 space-y-1">
+                <li>• 다양한 AI 도구 활용법</li>
+                <li>• 실무 적용 사례 중심 교육</li>
+                <li>• 효과적인 프롬프팅 기법</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-xl border border-green-200">
+        <h3 className="text-xl font-bold text-green-800 mb-4">권장 교육 방향</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="bg-white p-4 rounded-lg">
+            <h4 className="font-semibold text-gray-800 mb-3">실습 중심 교육</h4>
+            <p className="text-sm text-gray-600">
+              이론보다는 실제 업무 문제를 해결하는 hands-on 프로젝트 중심의 교육 과정 설계
+            </p>
+          </div>
+          <div className="bg-white p-4 rounded-lg">
+            <h4 className="font-semibold text-gray-800 mb-3">단계별 스킬 향상</h4>
+            <p className="text-sm text-gray-600">
+              프롬프팅 → 도구 활용 → 솔루션 구축 → 배포 순의 체계적인 학습 경로 제공
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* 헤더 */}
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">AI Frontier 과정 분석 대시보드</h1>
+          <p className="text-gray-600">참가자 AI 숙련도 및 교육 수요 종합 분석</p>
+        </div>
+
+        {/* 탭 네비게이션 */}
+        <div className="flex flex-wrap justify-center gap-2 mb-8">
+          <TabButton 
+            id="skills" 
+            label="스킬 분석" 
+            icon={<Award className="w-4 h-4" />}
+            isActive={selectedTab === 'skills'} 
+            onClick={setSelectedTab} 
+          />
+          <TabButton 
+            id="problems" 
+            label="문제 유형" 
+            icon={<Target className="w-4 h-4" />}
+            isActive={selectedTab === 'problems'} 
+            onClick={setSelectedTab} 
+          />
+          <TabButton 
+            id="expectations" 
+            label="기대 효과" 
+            icon={<TrendingUp className="w-4 h-4" />}
+            isActive={selectedTab === 'expectations'} 
+            onClick={setSelectedTab} 
+          />
+          <TabButton 
+            id="insights" 
+            label="인사이트" 
+            icon={<Users className="w-4 h-4" />}
+            isActive={selectedTab === 'insights'} 
+            onClick={setSelectedTab} 
+          />
+        </div>
+
+        {/* 탭별 콘텐츠 */}
+        <div className="transition-all duration-300">
+          {selectedTab === 'skills' && renderSkillsAnalysis()}
+          {selectedTab === 'problems' && renderProblemsAnalysis()}
+          {selectedTab === 'expectations' && renderExpectationsAnalysis()}
+          {selectedTab === 'insights' && renderInsights()}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Dashboard;
